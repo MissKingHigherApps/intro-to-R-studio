@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Introduction to RStudio — Interactive (WebR, Chromebook-ready)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#276DC3; --accent:#1E90FF; --bg:#f7f9fc; --card:#fff; --text:#1f2937;
+  --muted:#6b7280; --codebg:#0b1220; --codetext:#dbeafe;
+  --example-bg:#e6f2ff; --example-border:#b6d3ff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,var(--brand),var(--accent));color:#fff;padding:2.5rem 1rem;text-align:center}
+header h1{margin:0 0 .5rem;font-size:2rem}
+header p{margin:0;opacity:.95}
+.container{max-width:1100px;margin:0 auto;padding:1.25rem}
+.section{background:var(--card);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:1.25rem 1.25rem 1rem;margin:1rem 0}
+.section h2{margin:.25rem 0 1rem;color:var(--brand);font-size:1.25rem;border-bottom:2px solid var(--brand);padding-bottom:.4rem}
+h3{margin:1rem 0 .5rem}
+p{margin:.5rem 0}
+a{color:#0b63e6}
+.example{background:var(--example-bg);border:1px solid var(--example-border);border-left-width:6px;border-radius:10px;padding:.9rem;margin:.9rem 0}
+.example h4{margin:0 0 .4rem 0}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:10px;overflow:auto;margin:.75rem 0}
+code,.kbd{font-family:"Fira Code",ui-monospace,Consolas,monospace}
+.csvbox{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.75rem;overflow:auto;white-space:pre;font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+.small{font-size:.9rem;color:var(--muted)}
+.grid-2{display:grid;grid-template-columns:1fr;gap:1rem}
+@media(min-width:900px){.grid-2{grid-template-columns:1fr 1fr}}
+.panel{background:#0b1220;border-radius:10px;padding:0;border:1px solid #0b1220}
+.editor{width:100%;height:180px;border:none;outline:none;background:transparent;color:#dbeafe;padding:12px 12px 6px;resize:vertical;font-family:"Fira Code",Consolas,monospace}
+.toolbar{display:flex;gap:.5rem;justify-content:flex-end;background:#0b1220;padding:.5rem;border-top:1px solid #111827;border-bottom-left-radius:10px;border-bottom-right-radius:10px}
+button{background:var(--brand);color:#fff;border:none;border-radius:8px;padding:.5rem .9rem;font-weight:600;cursor:pointer}
+button.ghost{background:#eef2ff;color:#1e3a8a}
+button:disabled{opacity:.6;cursor:not-allowed}
+.output{background:#0b1220;color:#e5e7eb;border:1px solid #0b1220;border-radius:10px;min-height:88px;padding:12px;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.canvas-wrap{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.5rem;margin-top:.5rem}
+.badge{display:inline-block;background:#e0f2fe;color:#075985;border:1px solid #bae6fd;border-radius:999px;padding:.15rem .5rem;font-size:.8rem;margin-left:.4rem}
+.status{display:inline-block;margin-left:.5rem;font-size:.9rem;color:#065f46;background:#ecfdf5;border:1px solid #bbf7d0;border-radius:8px;padding:.1rem .4rem}
+.warn{color:#92400e;background:#fff7ed;border:1px solid #fed7aa}
+footer{color:var(--muted);text-align:center;padding:2rem 1rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Introduction to RStudio — Interactive (WebR)</h1>
+  <p>No setup needed — runs entirely in the browser on Chromebooks</p>
+</header>
+
+<div class="container">
+
+  <div class="section">
+    <h2>Datasets and environment <span id="webr-status" class="status">Starting WebR…</span></h2>
+    <p class="small">All datasets are preloaded into the R session. Use read.csv("filename.csv") directly — no working directory, no downloads.</p>
+
+    <h3>Embedded CSVs (auto-loaded)</h3>
+    <div class="grid-2">
+      <div>
+        <p><strong>Birthweights.csv</strong></p>
+        <div id="csv-birthweights" class="csvbox">Patient,Treatment.group,Control.group
+1,3.13,2.90
+2,3.45,3.04
+3,3.31,2.45
+4,3.45,3.72
+5,3.08,2.40
+6,3.27,2.99
+7,3.63,2.63
+8,2.49,2.59
+9,2.63,2.81
+10,3.31,3.22
+11,3.72,3.18
+12,3.13,3.13
+13,3.08,2.54
+14,2.59,1.91
+15,3.90,3.08</div>
+      </div>
+      <div>
+        <p><strong>Cholesterol_R.csv</strong></p>
+        <div id="csv-chol" class="csvbox">ID,Before,After4weeks,After8weeks,Margarine
+1,6.42,5.83,5.75,B
+2,6.76,6.2,6.13,A
+3,6.56,5.83,5.71,B
+4,4.8,4.27,4.15,A
+5,8.43,7.71,7.67,B
+6,7.49,7.12,7.05,A
+7,8.05,7.25,7.1,B
+8,5.05,4.63,4.67,A
+9,5.77,5.31,5.33,B
+10,3.91,3.7,3.66,A
+11,6.77,6.15,5.96,B
+12,6.44,5.59,5.64,B
+13,6.17,5.56,5.51,A
+14,7.67,7.11,6.96,A
+15,7.34,6.84,6.82,A
+16,6.85,6.4,6.29,B
+17,5.13,4.52,4.45,A
+18,5.73,5.13,5.17,B</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <p><strong>Diet_R.csv</strong></p>
+        <div id="csv-diet" class="csvbox">Person,gender,Age,Height,pre.weight,Diet,weight6weeks
+25,0,41,171,60,2,60
+26,0,32,174,103,2,103
+1,0,22,159,58,1,54.2
+2,0,46,192,60,1,54
+3,0,55,170,64,1,63.3
+4,0,33,171,64,1,61.1
+5,0,50,170,65,1,62.2
+6,0,50,201,66,1,64
+7,0,37,174,67,1,65
+8,0,28,176,69,1,60.5
+9,0,28,165,70,1,68.1
+10,0,45,165,70,1,66.9
+11,0,60,173,72,1,70.5
+12,0,48,156,72,1,69
+13,0,41,163,72,1,68.4
+14,0,37,167,82,1,81.1
+27,0,44,174,58,2,60.1
+28,0,37,172,58,2,56
+29,0,41,165,59,2,57.3
+30,0,43,171,61,2,56.7
+31,0,20,169,62,2,55
+32,0,51,174,63,2,62.4
+33,0,31,163,63,2,60.3
+34,0,54,173,63,2,59.4
+35,0,50,166,65,2,62
+36,0,48,163,66,2,64
+37,0,16,165,68,2,63.8
+38,0,37,167,68,2,63.3
+39,0,30,161,76,2,72.7
+40,0,29,169,77,2,77.5
+52,0,51,165,60,3,53
+53,0,35,169,62,3,56.4
+54,0,21,159,64,3,60.6
+55,0,22,169,65,3,58.2
+56,0,36,160,66,3,58.2
+57,0,20,169,67,3,61.6
+58,0,35,163,67,3,60.2
+59,0,45,155,69,3,61.8
+60,0,58,141,70,3,63
+61,0,37,170,70,3,62.7
+62,0,31,170,72,3,71.1
+63,0,35,171,72,3,64.4
+64,0,56,171,73,3,68.9
+65,0,48,153,75,3,68.7
+66,0,41,157,76,3,71
+15,1,39,168,71,1,71.6
+16,1,31,158,72,1,70.9
+17,1,40,173,74,1,69.5
+18,1,50,160,78,1,73.9
+19,1,43,162,80,1,71
+20,1,25,165,80,1,77.6
+21,1,52,177,83,1,79.1
+22,1,42,166,85,1,81.5
+23,1,39,166,87,1,81.9
+24,1,40,190,88,1,84.5
+41,1,51,191,71,2,66.8
+42,1,38,199,75,2,72.6
+43,1,54,196,75,2,69.2
+44,1,33,190,76,2,72.5
+45,1,45,160,78,2,72.7
+46,1,37,194,78,2,76.3
+47,1,44,163,79,2,73.6
+48,1,40,171,79,2,72.9
+49,1,37,198,79,2,71.1
+50,1,39,180,80,2,81.4
+51,1,31,182,80,2,75.7
+67,1,36,155,71,3,68.5
+68,1,47,179,73,3,72.1
+69,1,29,166,76,3,72.5
+70,1,37,173,78,3,77.5
+71,1,31,177,78,3,75.2
+72,1,26,179,78,3,69.4
+73,1,40,179,79,3,74.5
+74,1,35,183,83,3,80.2
+75,1,49,177,84,3,79.9
+76,1,28,164,85,3,79.7
+77,1,40,167,87,3,77.8
+78,1,51,175,88,3,81.9</div>
+      </div>
+      <div>
+        <p><strong>dolphins.csv</strong></p>
+        <div id="csv-dolphins" class="csvbox">icecream_sold,dolphins_spotted
+5,0
+10,1
+100,45
+20,35
+45,30
+60,32
+70,30
+65,50
+45,28
+20,8
+5,0
+6,0
+7,1
+10,4
+100,50</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <p><strong>favourite_colour.csv</strong></p>
+        <div id="csv-fav" class="csvbox">favourite_colour,gender
+green,boy
+green,boy
+pink,boy
+pink,girl
+blue,girl
+blue,girl
+blue,boy
+yellow,girl
+yellow,boy
+yellow,boy
+purple,boy
+pink,girl
+pink,girl
+pink,girl
+pink,boy
+pink,girl
+pink,boy
+orange,boy
+yellow,boy
+blue,girl
+blue,girl
+green,girl
+purple,boy
+pink,girl
+pink,boy
+pink,boy
+pink,boy
+pink,girl
+pink,girl
+orange,girl
+yellow,boy
+blue,girl
+blue,boy
+green,boy
+purple,boy
+pink,girl
+pink,girl
+pink,girl
+pink,boy
+pink,girl
+green,boy
+green,boy
+pink,boy
+pink,girl
+blue,girl
+blue,girl
+blue,boy
+yellow,girl
+yellow,boy
+yellow,boy
+red,boy
+red,girl
+red,girl
+red,girl
+red,boy
+red,girl
+red,boy
+red,boy
+red,boy
+green,girl
+green,girl
+pink,girl
+pink,boy
+blue,girl
+blue,boy
+blue,boy
+yellow,boy
+yellow,girl
+yellow,girl
+purple,girl
+pink,boy
+pink,girl
+pink,boy
+pink,boy
+pink,boy
+pink,girl
+orange,girl
+yellow,girl
+blue,boy
+blue,girl
+green,boy
+purple,boy
+pink,boy
+pink,girl
+pink,girl
+pink,girl
+pink,boy
+pink,girl
+orange,boy
+yellow,boy
+blue,boy
+blue,girl
+green,girl
+purple,girl
+pink,boy
+pink,girl
+pink,boy
+pink,boy
+pink,boy
+green,girl
+green,girl
+pink,girl
+pink,boy
+blue,girl
+blue,boy
+blue,boy
+yellow,boy
+yellow,girl
+yellow,girl
+red,girl
+red,boy
+red,girl
+red,boy
+red,boy
+red,boy
+red,girl
+red,girl
+red,girl
+green,boy
+green,girl
+pink,boy
+pink,boy
+blue,boy
+blue,girl
+blue,girl
+yellow,girl
+yellow,boy
+yellow,girl
+purple,boy
+pink,boy
+pink,boy
+pink,girl
+pink,girl
+pink,girl
+pink,boy
+orange,girl
+yellow,boy
+blue,boy
+blue,boy
+green,girl
+purple,girl
+pink,girl
+pink,boy
+pink,girl
+pink,boy
+pink,boy
+pink,boy
+orange,girl
+yellow,girl
+blue,girl
+blue,boy
+green,girl
+purple,boy
+pink,boy
+pink,boy
+pink,girl
+pink,girl
+pink,girl
+green,boy
+green,girl
+pink,boy
+pink,boy
+blue,boy
+blue,girl
+blue,girl
+yellow,girl
+yellow,boy
+yellow,girl
+red,boy
+red,boy
+red,boy
+red,girl
+red,girl
+red,girl
+red,boy
+red,girl
+red,boy
+green,boy
+green,boy
+pink,girl
+pink,girl
+blue,girl
+blue,boy
+blue,girl
+yellow,boy
+yellow,boy
+yellow,boy
+purple,girl
+pink,girl
+pink,girl
+pink,boy
+pink,girl
+pink,boy
+pink,boy
+orange,boy
+yellow,girl
+blue,girl
+blue,girl
+green,boy
+purple,girl
+pink,boy
+pink,boy
+pink,boy
+pink,girl
+pink,girl
+pink,girl
+orange,boy
+yellow,girl
+blue,boy
+blue,boy
+green,boy
+purple,girl
+pink,girl
+pink,girl
+pink,boy
+pink,girl
+pink,boy
+green,boy
+green,boy
+pink,girl
+pink,girl
+blue,girl
+blue,boy
+blue,girl
+yellow,boy
+yellow,boy
+yellow,boy
+red,girl
+red,girl
+red,girl
+red,boy
+red,girl
+red,boy
+red,boy
+red,boy
+red,girl
+green,girl
+green,girl
+pink,boy
+pink,girl
+blue,boy
+blue,boy
+blue,boy
+yellow,girl
+yellow,girl</div>
+      </div>
+      <div>
+        <p><strong>lunch.csv</strong></p>
+        <div id="csv-lunch" class="csvbox">Main,Side,Drink
+Chicken,Salad,Orange
+Chicken,Fries,Water
+Pasta,Garlic Bread,Apple
+Fish,Salad,Apple
+Pasta,Salad,Water
+Pasta,Salad,Water
+Pasta,Garlic Bread,Water
+Chicken,Fries,Orange
+Chicken,Garlic Bread,Water
+Fish,Garlic Bread,Water
+Fish,Garlic Bread,Apple
+Chicken,Salad,Apple
+Pasta,Salad,Apple
+Chicken,Fries,Orange
+Pasta,Salad,Orange
+Fish,Fries,Apple
+Fish,Fries,Orange
+Chicken,Fries,Orange
+Chicken,Fries,Orange
+Chicken,Salad,Water</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Entering data</h2>
+    <div class="example">
+      <h4>Example</h4>
+      <pre>mydata = read.csv("Birthweights.csv")
+attach(mydata)
+summary(Treatment.group)
+detach(mydata)</pre>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h3>Editor</h3>
+        <div class="panel">
+          <textarea id="ed-1" class="editor" spellcheck="false" placeholder="# Type R code here, then press Run"></textarea>
+          <div class="toolbar">
+            <button class="ghost" id="refresh-1">Refresh</button>
+            <button id="run-1">Run</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Output</h3>
+        <div id="out-1" class="output"></div>
+        <div id="plot-1" class="canvas-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Descriptive statistics</h2>
+    <div class="example">
+      <h4>Example</h4>
+      <pre>chol = read.csv("Cholesterol_R.csv")
+attach(chol)
+summary(chol)
+mean(Before); median(Before); sd(Before); IQR(Before)
+mean(After4weeks); median(After4weeks); sd(After4weeks); IQR(After4weeks)
+mean(After8weeks); median(After8weeks); sd(After8weeks); IQR(After8weeks)
+detach(chol)</pre>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>Editor</h3>
+        <div class="panel">
+          <textarea id="ed-2" class="editor" spellcheck="false" placeholder="# Type R code here for descriptive stats"></textarea>
+          <div class="toolbar">
+            <button class="ghost" id="refresh-2">Refresh</button>
+            <button id="run-2">Run</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Output</h3>
+        <div id="out-2" class="output"></div>
+        <div id="plot-2" class="canvas-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Frequency and Contingency tables</h2>
+    <div class="example">
+      <h4>Example</h4>
+      <pre>lunch = read.csv("lunch.csv")
+attach(lunch)
+table(Main)
+table(Side)
+table(Drink)
+table(Main, Side)
+detach(lunch)</pre>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>Editor</h3>
+        <div class="panel">
+          <textarea id="ed-3" class="editor" spellcheck="false" placeholder="# Type R code here for tables"></textarea>
+          <div class="toolbar">
+            <button class="ghost" id="refresh-3">Refresh</button>
+            <button id="run-3">Run</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Output</h3>
+        <div id="out-3" class="output"></div>
+        <div id="plot-3" class="canvas-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Bar charts and Pie charts</h2>
+    <div class="example">
+      <h4>Example</h4>
+      <pre>lunch = read.csv("lunch.csv")
+attach(lunch)
+barplot(table(Main), main="Choice of Main Dish", xlab="choice", ylab="frequency")
+pie(table(Side), main="Side Dish")
+detach(lunch)
+
+fav = read.csv("favourite_colour.csv")
+attach(fav)
+table(favourite_colour, gender)
+barplot(table(favourite_colour, gender), main="Favourite colour by gender")
+pie(table(favourite_colour[fav$gender=="boy"]), main="Favourite colours (boys)")
+pie(table(favourite_colour[fav$gender=="girl"]), main="Favourite colours (girls)")
+detach(fav)</pre>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>Editor</h3>
+        <div class="panel">
+          <textarea id="ed-4" class="editor" spellcheck="false" placeholder="# Type R code here for bar/pie charts"></textarea>
+          <div class="toolbar">
+            <button class="ghost" id="refresh-4">Refresh</button>
+            <button id="run-4">Run</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Plots</h3>
+        <div id="out-4" class="output"></div>
+        <div id="plot-4" class="canvas-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Boxplots and Comparative boxplots</h2>
+    <div class="example">
+      <h4>Example</h4>
+      <pre>diet = read.csv("Diet_R.csv")
+attach(diet)
+boxplot(weight6weeks, main="Boxplot of weights at 6 weeks", xlab="Weight at the time", ylab="Weight (kg)")
+boxplot(pre.weight, weight6weeks, main="Weights of people on diet",
+       xlab="Weight at the time", ylab="Weight (kg)",
+       names=c("Original Weight","6 weeks on diet"))
+detach(diet)
+
+bw = read.csv("Birthweights.csv")
+attach(bw)
+boxplot(Treatment.group, Control.group,
+       main="Baby weights: Treatment vs Control",
+       names=c("Treatment","Control"), ylab="Weight (kg)")
+detach(bw)</pre>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>Editor</h3>
+        <div class="panel">
+          <textarea id="ed-5" class="editor" spellcheck="false" placeholder="# Type R code here for boxplots"></textarea>
+          <div class="toolbar">
+            <button class="ghost" id="refresh-5">Refresh</button>
+            <button id="run-5">Run</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Plots</h3>
+        <div id="out-5" class="output"></div>
+        <div id="plot-5" class="canvas-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Scatterplots</h2>
+    <div class="example">
+      <h4>Example</h4>
+      <pre>diet = read.csv("Diet_R.csv")
+attach(diet)
+plot(Height, pre.weight, xlab="height", ylab="pre-weight", main="Pre-weight on Height")
+detach(diet)
+
+d = read.csv("dolphins.csv")
+attach(d)
+plot(icecream_sold, dolphins_spotted, xlab="icecreams sold", ylab="dolphins spotted", main="Dolphins vs Icecream")
+detach(d)</pre>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>Editor</h3>
+        <div class="panel">
+          <textarea id="ed-6" class="editor" spellcheck="false" placeholder="# Type R code here for scatterplots"></textarea>
+          <div class="toolbar">
+            <button class="ghost" id="refresh-6">Refresh</button>
+            <button id="run-6">Run</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Plots</h3>
+        <div id="out-6" class="output"></div>
+        <div id="plot-6" class="canvas-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Histograms</h2>
+    <div class="example">
+      <h4>Example</h4>
+      <pre>diet = read.csv("Diet_R.csv")
+attach(diet)
+hist(weight6weeks, main="Histogram of weight at 6 weeks", xlab="weight", ylab="frequency")
+hist(pre.weight, main="Histogram of pre.weight", xlab="weight", ylab="frequency")
+detach(diet)
+
+d = read.csv("dolphins.csv")
+attach(d)
+hist(dolphins_spotted, main="Histogram of dolphins spotted", xlab="count", ylab="frequency")
+hist(icecream_sold, main="Histogram of icecreams sold", xlab="count", ylab="frequency")
+detach(d)</pre>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>Editor</h3>
+        <div class="panel">
+          <textarea id="ed-7" class="editor" spellcheck="false" placeholder="# Type R code here for histograms"></textarea>
+          <div class="toolbar">
+            <button class="ghost" id="refresh-7">Refresh</button>
+            <button id="run-7">Run</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Plots</h3>
+        <div id="out-7" class="output"></div>
+        <div id="plot-7" class="canvas-wrap"></div>
+      </div>
+    </div>
+    <p class="small warn" style="display:inline-block;padding:.25rem .5rem;border-radius:8px;">One image is captured per Run. To save multiple plots from a single script, split into multiple Runs.</p>
+  </div>
+
+</div>
+
+<footer>
+  <p>Intro to RStudio — interactive workbook (WebR, Chromebook-ready)</p>
+</footer>
+
+<script type="module">
+import { WebR } from "https://webr.r-wasm.org/latest/webr.mjs";
+
+// Status chip
+const statusEl = document.getElementById('webr-status');
+const setStatus = (msg, ok=true) => {
+  if (!statusEl) return;
+  statusEl.textContent = msg;
+  statusEl.className = ok ? 'status' : 'status warn';
+};
+
+// Boot WebR
+setStatus('Starting WebR…');
+const webr = new WebR({
+  stdout: line => feed(line),
+  stderr: line => feed(line)
+});
+await webr.init();
+setStatus('WebR ready — no downloads required');
+
+// Preload CSVs into WebR FS
+const csvMap = {
+  "Birthweights.csv": document.getElementById("csv-birthweights").textContent.trim(),
+  "Cholesterol_R.csv": document.getElementById("csv-chol").textContent.trim(),
+  "Diet_R.csv": document.getElementById("csv-diet").textContent.trim(),
+  "dolphins.csv": document.getElementById("csv-dolphins").textContent.trim(),
+  "favourite_colour.csv": document.getElementById("csv-fav").textContent.trim(),
+  "lunch.csv": document.getElementById("csv-lunch").textContent.trim()
+};
+const seedFiles = () => {
+  for (const [name, text] of Object.entries(csvMap)) {
+    webr.FS.writeFile(name, new TextEncoder().encode(text));
+  }
+};
+seedFiles();
+
+// Output routing and capture
+const blocks = [
+  { ed: "ed-1", out: "out-1", plot: "plot-1", run: "run-1", ref: "refresh-1" },
+  { ed: "ed-2", out: "out-2", plot: "plot-2", run: "run-2", ref: "refresh-2" },
+  { ed: "ed-3", out: "out-3", plot: "plot-3", run: "run-3", ref: "refresh-3" },
+  { ed: "ed-4", out: "out-4", plot: "plot-4", run: "run-4", ref: "refresh-4" },
+  { ed: "ed-5", out: "out-5", plot: "plot-5", run: "run-5", ref: "refresh-5" },
+  { ed: "ed-6", out: "out-6", plot: "plot-6", run: "run-6", ref: "refresh-6" },
+  { ed: "ed-7", out: "out-7", plot: "plot-7", run: "run-7", ref: "refresh-7" }
+];
+
+let currentEditor = null;
+const buffers = new Map();
+const feed = (line) => {
+  if (currentEditor && buffers.has(currentEditor)) {
+    buffers.get(currentEditor).push(line.data);
+  }
+};
+
+// Run R code; capture one PNG if plotting calls are detected
+async function runRWithPlotCapture(code){
+  const hasPlot = /\b(plot|hist|barplot|pie|boxplot|qqnorm|qqline|pairs)\s*\(/.test(code);
+  if (!hasPlot) {
+    await webr.runR(code);
+    return null;
+  }
+  const pngName = `plot_${Date.now()}.png`;
+  const wrapped = `
+    png("${pngName}", width=900, height=560, res=110)
+    try({
+      ${code}
+    })
+    dev.off()
+  `;
+  await webr.runR(wrapped);
+  try {
+    const bytes = await webr.FS.readFile(pngName);
+    await webr.FS.unlink(pngName);
+    return new Blob([bytes], { type: "image/png" });
+  } catch {
+    return null;
+  }
+}
+
+// Bind buttons explicitly (no reliance on globals)
+for (const b of blocks){
+  const ed = document.getElementById(b.ed);
+  const out = document.getElementById(b.out);
+  const plot = document.getElementById(b.plot);
+  const runBtn = document.getElementById(b.run);
+  const refBtn = document.getElementById(b.ref);
+
+  // Refresh clears editor and outputs
+  refBtn.addEventListener('click', () => {
+    ed.value = "";
+    out.textContent = "";
+    plot.innerHTML = "";
+    seedFiles(); // restore CSVs if students overwrote
+  });
+
+  // Run executes R code and shows output/plot
+  runBtn.addEventListener('click', async () => {
+    out.textContent = "";
+    plot.innerHTML = "";
+    seedFiles(); // ensure CSVs exist
+    buffers.set(b.ed, []);
+    currentEditor = b.ed;
+    try {
+      const blob = await runRWithPlotCapture(ed.value);
+      const lines = buffers.get(b.ed) || [];
+      out.textContent = lines.join("\n").trim();
+      if (blob) {
+        const img = document.createElement("img");
+        img.style.maxWidth = "100%";
+        img.alt = "R plot";
+        img.src = URL.createObjectURL(blob);
+        plot.appendChild(img);
+      }
+    } catch (err) {
+      out.textContent = String(err);
+    } finally {
+      currentEditor = null;
+      buffers.delete(b.ed);
+    }
+  });
+}
+</script>
+</body>
+</html>
